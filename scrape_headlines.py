@@ -7,21 +7,22 @@ headers = {
 }
 
 response = requests.get(url, headers=headers)
+print("Status Code:", response.status_code)
 
 if response.status_code == 200:
     soup = BeautifulSoup(response.text, "html.parser")
-    
-    # Find all elements with class used for headlines
-    headlines = soup.find_all("h2", class_="sc-gnVZpE gbSfGJ")  # You can also try just 'h2'
+
+    # ✅ Find all headlines inside h1, h2, h3 tags
+    headline_tags = soup.find_all(['h1', 'h2', 'h3'])
 
     with open("headlines.txt", "w", encoding="utf-8") as file:
         count = 1
-        for headline in headlines:
-            text = headline.get_text(strip=True)
-            if text:
+        for tag in headline_tags:
+            text = tag.get_text(strip=True)
+            if text and len(text.split()) > 3:  # Only take meaningful headlines
                 file.write(f"{count}. {text}\n")
                 count += 1
 
-    print("✅ Headlines saved to 'headlines.txt'")
+    print(f"✅ {count-1} headlines saved to 'headlines.txt'")
 else:
-    print("❌ Error:", response.status_code)
+    print("❌ Failed to load the page.")
